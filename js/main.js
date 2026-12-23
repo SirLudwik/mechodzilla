@@ -17,6 +17,8 @@ const renderer = createRenderer(canvas);
 const PALETTE_ORDER = ['green', 'blue', 'violet', 'red'];
 
 // --- elementy HUD ---
+const $ = (id) => document.getElementById(id);
+
 const el = {
   hpFill: document.getElementById('hp-fill'),
   energyFill: document.getElementById('energy-fill'),
@@ -211,6 +213,10 @@ window.addEventListener('resize', applyViewport);
 
 game.palette = PALETTES.green;
 warmUp(1, game.palette);
+
+// Świat generujemy już teraz, żeby scena była widoczna pod menu startowym.
+// Bez tego pod kartą startową widać było tylko pustą planszę.
+game.resetWorld();
 
 const best = game.readBest();
 if (best > 0) {

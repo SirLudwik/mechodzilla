@@ -84,6 +84,9 @@ export function bindTouch(root, { onWave, onPause, onFullscreen } = {}) {
   const stick = root.querySelector('#stick-left');
   const knob = root.querySelector('#stick-knob');
   const fireZone = root.querySelector('#touch-fire');
+
+  // Warstwa dotykowa może nie istnieć (desktop) — wtedy nic nie podpinamy.
+  if (!stick || !knob || !fireZone) return;
   const cx = () => stick.getBoundingClientRect().left + stick.clientWidth / 2;
   const cy = () => stick.getBoundingClientRect().top + stick.clientHeight / 2;
 
@@ -167,16 +170,17 @@ export function bindTouch(root, { onWave, onPause, onFullscreen } = {}) {
     setTimeout(() => el.classList.remove('active'), 130);
   };
 
-  root.querySelector('#btn-wave').addEventListener('touchstart', (e) => {
-    e.preventDefault(); flash(e.currentTarget); onWave && onWave();
-  }, { passive: false });
-  root.querySelector('#btn-pause').addEventListener('touchstart', (e) => {
-    e.preventDefault(); flash(e.currentTarget); onPause && onPause();
-  }, { passive: false });
-  const fs = root.querySelector('#btn-fullscreen');
-  if (fs && onFullscreen) {
-    fs.addEventListener('touchstart', (e) => {
-      e.preventDefault(); flash(fs); onFullscreen();
+  const wire = (selector, handler) => {
+    const btn = root.querySelector(selector);
+    if (!btn || !handler) return;
+    btn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      flash(btn);
+      handler();
     }, { passive: false });
-  }
+  };
+
+  wire('#btn-wave', onWave);
+  wire('#btn-pause', onPause);
+  wire('#btn-fullscreen', onFullscreen);
 }
