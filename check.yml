@@ -1,0 +1,26 @@
+# Lekka kontrola jakości: sprawdza składnię modułów JS i to, czy każdy
+# importowany symbol istnieje w eksporcie. Nie potrzebuje przeglądarki.
+name: Kontrola kodu
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Składnia modułów
+        run: |
+          fail=0
+          for f in $(find js -name '*.js'); do
+            node --check "$f" || fail=1
+          done
+          exit $fail
+      - name: Importy pokryte eksportami
+        run: node tools/check-imports.mjs
